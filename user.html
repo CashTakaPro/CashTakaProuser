@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cash Taka Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4F46E5; --secondary: #10B981; --text-main: #1F2937; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body { font-family: 'Poppins', 'Hind Siliguri', sans-serif; background: #f0f2f5; color: var(--text-main); height: 100vh; overflow: hidden; }
+        
+        #auth-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; z-index: 2000; flex-direction: column; }
+        .auth-card { background: white; padding: 30px; border-radius: 24px; text-align: center; width: 90%; max-width: 350px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        .auth-card input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .auth-btn { background: var(--primary); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .toggle-link { margin-top: 15px; font-size: 0.9rem; color: #666; cursor: pointer; text-decoration: underline; }
+
+        .app-container { max-width: 480px; margin: 0 auto; height: 100%; background: #fff; display: flex; flex-direction: column; position: relative; }
+        .header { padding: 20px; background: var(--primary); color: white; border-radius: 0 0 25px 25px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        .balance-card { background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        
+        /* Smooth Marquee */
+        #notice-bar { background: #fff3cd; color: #856404; padding: 8px; margin-top: 15px; border-radius: 8px; font-size: 0.9rem; display: none; border: 1px solid #ffeeba; overflow: hidden; white-space: nowrap; }
+        marquee { width: 100%; }
+
+        /* Content Area Padding increased for bottom nav */
+        .content-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 120px; }
+        .hidden { display: none !important; }
+        .page { display: none; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .feature-card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #f0f0f0; cursor: pointer; }
+        .feature-icon { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 10px; color: white; }
+        
+        /* UPDATED BOTTOM NAV CSS */
+        .bottom-nav { 
+            position: fixed; /* Fixed position ensures it floats above content */
+            bottom: 35px; /* Moved UP to avoid system nav bars */
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 90%; 
+            max-width: 420px; /* Limit width on tablets */
+            background: white; 
+            padding: 15px 30px; 
+            border-radius: 50px; 
+            display: flex; 
+            justify-content: space-between; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+            border: 1px solid #eee;
+            z-index: 1000; /* Ensure it's on top of everything */
+        }
+        .nav-item { font-size: 1.5rem; color: #9ca3af; cursor: pointer; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); transform: translateY(-5px); }
+        
+        .full-width-card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #f0f0f0; }
+        input[type="number"], input[type="text"], select { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #eee; margin-bottom: 10px; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; color: white; background: var(--primary); }
+
+        .spin-circle { width: 200px; height: 200px; background: conic-gradient(#f87171 0deg 60deg, #fbbf24 60deg 120deg, #34d399 120deg 180deg, #60a5fa 180deg 240deg, #818cf8 240deg 300deg, #f472b6 300deg 360deg); border-radius: 50%; margin: 20px auto; position: relative; border: 5px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.1); transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1); }
+        .spin-arrow { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #333; z-index: 10; }
+        .quiz-box { padding: 20px; background: #eef2ff; border-radius: 15px; margin-bottom: 20px; text-align: center; }
+        .quiz-option { display: block; width: 100%; padding: 15px; margin: 10px 0; background: white; border-radius: 10px; cursor: pointer; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">Cash Taka</h2>
+            <div id="login-form">
+                <input type="email" id="login-email" placeholder="ইমেইল দিন">
+                <input type="password" id="login-pass" placeholder="পাসওয়ার্ড দিন">
+                <button onclick="handleLogin()" class="auth-btn">লগইন</button>
+                <p class="toggle-link" onclick="toggleAuth('signup')">একাউন্ট নেই? রেজিস্ট্রেশন করুন</p>
+            </div>
+            <div id="signup-form" class="hidden">
+                <input type="text" id="signup-name" placeholder="আপনার নাম">
+                <input type="email" id="signup-email" placeholder="ইমেইল দিন">
+                <input type="password" id="signup-pass" placeholder="পাসওয়ার্ড (৬ সংখ্যা)">
+                <button onclick="handleSignup()" class="auth-btn">সাইন আপ</button>
+                <p class="toggle-link" onclick="toggleAuth('login')">আগেই একাউন্ট আছে? লগইন করুন</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-wrapper" class="app-container hidden">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div><span style="opacity: 0.8;">স্বাগতম,</span><h3 id="user-name">Loading...</h3></div>
+                <div style="position: relative; cursor: pointer;" onclick="navTo('notification-page')">
+                    <i class="fas fa-bell" style="font-size: 1.8rem;"></i>
+                    <span id="notif-badge" style="display:none; position: absolute; top: -5px; right: -5px; background: #EF4444; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; border: 2px solid var(--primary);">0</span>
+                </div>
+            </div>
+            <div class="balance-card">
+                <div><span>ব্যালেন্স</span><h2 id="coin-balance">0 <small style="font-size: 0.5em;">🪙</small></h2></div>
+                <div><span style="font-size: 0.9rem;">টাকা: ৳<span id="taka-balance">0.00</span></span></div>
+            </div>
+            <div id="notice-bar">
+                <marquee id="marquee-text" scrollamount="5" scrolldelay="100" loop="infinite" direction="left">স্বাগতম আমাদের অ্যাপে!</marquee>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div id="home-page" class="page active">
+                <div class="action-grid">
+                    <div class="feature-card" onclick="navTo('spin-page')">
+                        <div class="feature-icon" style="background: #3B82F6;"><i class="fas fa-dharmachakra"></i></div>
+                        <h4 id="lbl-spin">স্পিন</h4>
+                    </div>
+                    <div class="feature-card" onclick="navTo('video-page')">
+                        <div class="feature-icon" style="background: #EF4444;"><i class="fas fa-play"></i></div>
+                        <h4 id="lbl-video">ভিডিও</h4>
+                    </div>
+                    <div class="feature-card" onclick="navTo('quiz-page')">
+                        <div class="feature-icon" style="background: #8B5CF6;"><i class="fas fa-question"></i></div>
+                        <h4 id="lbl-quiz">কুইজ</h4>
+                    </div>
+                    <div class="feature-card" onclick="openCustomTask()">
+                        <div class="feature-icon" style="background: #ec4899;"><i class="fas fa-globe"></i></div>
+                        <h4 id="lbl-task">টাস্ক</h4>
+                    </div>
+                    <div class="feature-card" onclick="navTo('wallet-page')">
+                        <div class="feature-icon" style="background: #10B981;"><i class="fas fa-wallet"></i></div>
+                        <h4>উত্তোলন</h4>
+                    </div>
+                    <div class="feature-card" onclick="navTo('profile-page')">
+                        <div class="feature-icon" style="background: #F59E0B;"><i class="fas fa-user"></i></div>
+                        <h4>প্রোফাইল</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div id="spin-page" class="page">
+                <h3 id="inner-spin-title">স্পিন করুন</h3>
+                <div class="full-width-card" style="text-align: center;">
+                    <p id="inner-spin-desc" style="color:#666; margin-bottom:10px;">বর্ণনা...</p>
+                    <div class="spin-arrow"></div>
+                    <div id="wheel" class="spin-circle"></div>
+                    <p style="margin: 10px;">স্পিন বাকি: <span id="spins-left">5</span>/5</p>
+                    <button class="btn" onclick="spinWheel()">Spin Now</button>
+                </div>
+            </div>
+
+            <div id="video-page" class="page">
+                <h3 id="inner-video-title">ভিডিও দেখুন</h3>
+                <div class="full-width-card" style="text-align: center;">
+                    <div style="font-size: 4rem; color: #EF4444; margin: 20px;"><i class="fas fa-play-circle"></i></div>
+                    <p id="inner-video-desc">ভিডিওটি সম্পূর্ণ দেখুন!</p>
+                    <button class="btn" style="margin-top:15px;" onclick="watchVideo()">Watch Video</button>
+                </div>
+            </div>
+
+            <div id="quiz-page" class="page">
+                <h3 id="inner-quiz-title">কুইজ খেলুন</h3>
+                <div class="full-width-card">
+                    <p id="inner-quiz-desc" style="text-align:center; color:#666; margin-bottom:10px;">সঠিক উত্তর দিন</p>
+                    <div class="quiz-box"><h2 id="quiz-question">5 + 3 = ?</h2></div>
+                    <div id="quiz-options"></div>
+                </div>
+            </div>
+
+            <div id="wallet-page" class="page">
+                <h3>টাকা উত্তোলন</h3>
+                <div class="full-width-card">
+                    <input type="number" id="withdraw-coins" placeholder="কয়েন লিখুন">
+                    <select id="withdraw-method"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select>
+                    <input type="text" id="withdraw-number" placeholder="নাম্বার দিন">
+                    <button onclick="handleWithdraw()" class="btn">রিকুয়েস্ট পাঠান</button>
+                </div>
+                <h3>হিস্টোরি</h3>
+                <div id="history-list"></div>
+            </div>
+
+            <div id="profile-page" class="page">
+                <div class="full-width-card" style="text-align: center;">
+                    <h2 id="profile-name">Name</h2>
+                    <p id="profile-email">email@example.com</p>
+                    <div style="background: #f3f4f6; padding: 10px; margin: 15px 0; border-radius: 8px;">
+                        <small>রেফার কোড</small><h3 id="referral-code" style="color: var(--primary);">---</h3>
+                    </div>
+                    <button onclick="logout()" class="btn" style="background: #EF4444;">লগ আউট</button>
+                </div>
+            </div>
+
+            <div id="notification-page" class="page">
+                <h3>নোটিফিকেশন বক্স</h3>
+                <div class="full-width-card" style="min-height: 300px;">
+                    <div id="notif-list"></div>
+                </div>
+                <button class="btn" style="background: #6B7280;" onclick="navTo('home-page')">ব্যাক করুন</button>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <i class="fas fa-home nav-item active" onclick="navTo('home-page')"></i>
+            <i class="fas fa-wallet nav-item" onclick="navTo('wallet-page')"></i>
+            <i class="fas fa-user nav-item" onclick="navTo('profile-page')"></i>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDBEDyToGfDwImXtUeMCru-HliOCuYLg1A",
+            authDomain: "ernigapp-93121.firebaseapp.com",
+            databaseURL: "https://ernigapp-93121-default-rtdb.firebaseio.com",
+            projectId: "ernigapp-93121",
+            storageBucket: "ernigapp-93121.firebasestorage.app",
+            messagingSenderId: "1069511177562",
+            appId: "1:1069511177562:web:b2891fcd9f53e72b8c6f63"
+        };
+        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+        const auth = firebase.auth();
+        const db = firebase.database();
+        let currentUser = null, userData = {}, appSettings = {}, spinCount = 0;
+
+        // Load Settings & Dynamic Content
+        db.ref('settings').on('value', snap => {
+            appSettings = snap.val() || {};
+            // Notice
+            const noticeBar = document.getElementById('notice-bar');
+            if(appSettings.notice && appSettings.notice.trim() !== "") {
+                noticeBar.style.display = 'block';
+                document.getElementById('marquee-text').innerText = appSettings.notice;
+            } else { noticeBar.style.display = 'none'; }
+            
+            // Apply Dynamic Titles
+            if(appSettings.spinTitle) { document.getElementById('lbl-spin').innerText = appSettings.spinTitle; document.getElementById('inner-spin-title').innerText = appSettings.spinTitle; }
+            if(appSettings.spinDesc) document.getElementById('inner-spin-desc').innerText = appSettings.spinDesc;
+            
+            if(appSettings.videoTitle) { document.getElementById('lbl-video').innerText = appSettings.videoTitle; document.getElementById('inner-video-title').innerText = appSettings.videoTitle; }
+            if(appSettings.videoDesc) document.getElementById('inner-video-desc').innerText = appSettings.videoDesc;
+            
+            if(appSettings.quizTitle) { document.getElementById('lbl-quiz').innerText = appSettings.quizTitle; document.getElementById('inner-quiz-title').innerText = appSettings.quizTitle; }
+            if(appSettings.quizDesc) document.getElementById('inner-quiz-desc').innerText = appSettings.quizDesc;
+            
+            if(appSettings.taskTitle) document.getElementById('lbl-task').innerText = appSettings.taskTitle;
+
+            // Recalculate Balance if Rate Changed
+            if(userData.coins) updateBalanceDisplay();
+        });
+
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                loadUserData(user.uid);
+                checkNotifications(user.uid);
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('app-wrapper').classList.add('hidden');
+            }
+        });
+
+        function toggleAuth(view) {
+            document.getElementById(view === 'signup' ? 'login-form' : 'signup-form').classList.add('hidden');
+            document.getElementById(view === 'signup' ? 'signup-form' : 'login-form').classList.remove('hidden');
+        }
+        function handleLogin() {
+            const email = document.getElementById('login-email').value, pass = document.getElementById('login-pass').value;
+            if(!email || !pass) return alert("তথ্য দিন");
+            auth.signInWithEmailAndPassword(email, pass).catch(e => alert(e.message));
+        }
+        function handleSignup() {
+            const name = document.getElementById('signup-name').value, email = document.getElementById('signup-email').value, pass = document.getElementById('signup-pass').value;
+            if(!name || !email || !pass) return alert("তথ্য দিন");
+            auth.createUserWithEmailAndPassword(email, pass).then((c) => {
+                c.user.updateProfile({ displayName: name });
+                db.ref('users/' + c.user.uid).set({ name: name, email: email, coins: 50, referralCode: Math.random().toString(36).substr(2,6).toUpperCase(), uid: c.user.uid, isBlocked: false });
+            }).catch(e => alert(e.message));
+        }
+
+        function loadUserData(uid) {
+            db.ref('users/' + uid).on('value', snap => {
+                const data = snap.val();
+                if(data) {
+                    if(data.isBlocked) { alert("Blocked!"); auth.signOut(); return; }
+                    document.getElementById('auth-screen').classList.add('hidden');
+                    document.getElementById('app-wrapper').classList.remove('hidden');
+                    userData = data;
+                    document.getElementById('user-name').innerText = data.name;
+                    document.getElementById('profile-name').innerText = data.name;
+                    document.getElementById('profile-email').innerText = data.email;
+                    document.getElementById('referral-code').innerText = data.referralCode;
+                    updateBalanceDisplay();
+                    loadHistory();
+                }
+            });
+        }
+        
+        function updateBalanceDisplay() {
+            document.getElementById('coin-balance').innerText = Math.floor(userData.coins);
+            const rate = appSettings.coinRate || 100; // Default 100
+            document.getElementById('taka-balance').innerText = (userData.coins / rate).toFixed(2);
+        }
+
+        function checkNotifications(uid) {
+            db.ref('notifications/' + uid).on('value', snap => {
+                const list = document.getElementById('notif-list');
+                const badge = document.getElementById('notif-badge');
+                list.innerHTML = '';
+                if(snap.exists()) {
+                    let count = 0; const msgs = [];
+                    snap.forEach(c => msgs.push(c.val()));
+                    msgs.reverse().forEach(m => {
+                        count++;
+                        list.innerHTML += `<div style="border-bottom: 1px solid #eee; padding: 15px 0;"><p style="font-size: 1rem; color: #333;">${m.message}</p><small style="color: #666; font-size: 0.8rem;">${m.time}</small></div>`;
+                    });
+                    badge.style.display = 'block'; badge.innerText = count;
+                } else {
+                    list.innerHTML = '<p style="text-align: center; color: #999; margin-top: 50px;">কোনো মেসেজ নেই</p>'; badge.style.display = 'none';
+                }
+            });
+        }
+
+        /* --- TASKS --- */
+        function spinWheel() {
+            const wheel = document.getElementById('wheel');
+            wheel.style.transform = `rotate(${Math.floor(Math.random()*360)+720}deg)`;
+            setTimeout(() => {
+                spinCount++;
+                document.getElementById('spins-left').innerText = (5 - (spinCount % 5));
+                if (spinCount % 5 === 0 && appSettings.spinAd) { window.open(appSettings.spinAd, '_blank'); }
+                const reward = parseInt(appSettings.spinReward) || 10;
+                addCoins(reward); alert(`+${reward} Coins!`);
+                wheel.style.transform = 'rotate(0deg)';
+            }, 3000);
+        }
+        function watchVideo() {
+            if(appSettings.videoAd) {
+                window.open(appSettings.videoAd, '_blank');
+                setTimeout(() => {
+                    const reward = parseInt(appSettings.videoReward) || 50;
+                    addCoins(reward); alert(`+${reward} Coins!`);
+                }, 10000);
+            } else alert("Video unavailable");
+        }
+        let currentAns = 0;
+        function generateQuiz() {
+            const a = Math.floor(Math.random() * 10), b = Math.floor(Math.random() * 10);
+            currentAns = a + b;
+            document.getElementById('quiz-question').innerText = `${a} + ${b} = ?`;
+            let options = [currentAns, currentAns+1, currentAns-1, currentAns+2].sort(()=>Math.random()-0.5);
+            document.getElementById('quiz-options').innerHTML = options.map(o => `<div class="quiz-option" onclick="checkQuiz(${o})">${o}</div>`).join('');
+        }
+        function checkQuiz(ans) {
+            if(ans === currentAns) {
+                if(appSettings.quizAd) window.open(appSettings.quizAd, '_blank');
+                const reward = parseInt(appSettings.quizReward) || 5;
+                addCoins(reward); alert("Correct!"); generateQuiz();
+            } else alert("Wrong!");
+        }
+        function openCustomTask() {
+            if(appSettings.customTask) window.open(appSettings.customTask, '_blank');
+            else alert("No Task!");
+        }
+        function addCoins(amount) {
+            db.ref('users/' + currentUser.uid + '/coins').transaction(c => (c || 0) + amount);
+        }
+
+        function navTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if(pageId === 'home-page') document.querySelector('.fa-home').classList.add('active');
+            if(pageId === 'wallet-page') document.querySelector('.fa-wallet').classList.add('active');
+            if(pageId === 'profile-page') document.querySelector('.fa-user').classList.add('active');
+            if(pageId === 'quiz-page') generateQuiz();
+        }
+
+        function handleWithdraw() {
+            const amount = parseInt(document.getElementById('withdraw-coins').value);
+            const method = document.getElementById('withdraw-method').value;
+            const number = document.getElementById('withdraw-number').value;
+            const rate = appSettings.coinRate || 100;
+            if(amount > userData.coins) return alert("Low Balance");
+            if(amount < 1000) return alert("Min 1000 Coins");
+            db.ref('withdrawals').push({
+                uid: currentUser.uid, name: userData.name, method: method, number: number,
+                coins: amount, taka: (amount / rate).toFixed(2), status: 'pending', date: new Date().toISOString()
+            }).then(() => {
+                db.ref('users/' + currentUser.uid).update({ coins: userData.coins - amount });
+                alert("Request Sent!");
+            });
+        }
+        function loadHistory() {
+            db.ref('withdrawals').orderByChild('uid').equalTo(currentUser.uid).limitToLast(5).on('value', snap => {
+                const list = document.getElementById('history-list'); list.innerHTML = "";
+                snap.forEach(c => {
+                    const d = c.val(); const color = d.status==='approved'?'green':(d.status==='pending'?'orange':'red');
+                    list.innerHTML += `<div style="background:#f9f9f9; padding:10px; margin-bottom:5px; border-left:4px solid ${color}; border-radius:5px;"><b>${d.method}</b> - ৳${d.taka} <span style="float:right; color:${color}">${d.status}</span></div>`;
+                });
+            });
+        }
+        function logout() { auth.signOut(); }
+    </script>
+</body>
+</html>
